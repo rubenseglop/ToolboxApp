@@ -40,6 +40,10 @@ private enum class Tool(val label: String, val icon: ImageVector) {
     Nivel("Nivel", Icons.Filled.Straighten),
     Conversor("Conversor", Icons.Filled.SwapHoriz),
     Metales("Detector de metales", Icons.Filled.Sensors),
+    Sonometro("Sonómetro", Icons.Filled.GraphicEq),
+    Nfc("NFC Tools", Icons.Filled.Nfc),
+    Bluetooth("Bluetooth Tools", Icons.Filled.Bluetooth),
+    Wifi("Wi-Fi Tools", Icons.Filled.Wifi),
 }
 
 @Composable
@@ -67,6 +71,10 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
                 Tool.Nivel -> LevelScreen()
                 Tool.Conversor -> ConverterScreen()
                 Tool.Metales -> MetalDetectorScreen()
+                Tool.Sonometro -> SonometerScreen()
+                Tool.Nfc -> NfcToolsScreen()
+                Tool.Bluetooth -> BluetoothToolsScreen()
+                Tool.Wifi -> WifiToolsScreen()
             }
         }
     }
