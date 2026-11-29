@@ -32,16 +32,18 @@ fun NfcToolsScreen() {
     var tagInfo by remember { mutableStateOf("Acerca una etiqueta NFC al teléfono.") }
     var writeText by remember { mutableStateOf("") }
     var pendingWrite by remember { mutableStateOf(false) }
+    val latestPendingWrite by rememberUpdatedState(pendingWrite)
+    val latestWriteText by rememberUpdatedState(writeText)
     var enabled by remember { mutableStateOf(adapter?.isEnabled == true) }
 
-    DisposableEffect(lifecycle, adapter, pendingWrite, writeText) {
+    DisposableEffect(lifecycle, adapter, activity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) enabled = adapter?.isEnabled == true
             if (event == Lifecycle.Event.ON_RESUME && adapter != null && activity != null && adapter.isEnabled) {
                 val callback = NfcAdapter.ReaderCallback { tag ->
                     val result = runCatching {
-                        if (pendingWrite) {
-                            val record = NdefRecord.createTextRecord("es", writeText)
+                        if (latestPendingWrite) {
+                            val record = NdefRecord.createTextRecord("es", latestWriteText)
                             val message = NdefMessage(arrayOf(record))
                             val ndef = Ndef.get(tag)
                             if (ndef != null) {
@@ -71,7 +73,7 @@ fun NfcToolsScreen() {
                             "ID: " + tag.id.joinToString("") { "%02X".format(it) } + "\nTecnologías: $tech\nContenido:\n$records"
                         }
                     }.getOrElse { "Error NFC: ${it.message ?: "no se pudo leer/escribir"}" }
-                    activity.runOnUiThread { tagInfo = result; if (pendingWrite) pendingWrite = false }
+                    activity.runOnUiThread { tagInfo = result; if (latestPendingWrite) pendingWrite = false }
                 }
                 adapter.enableReaderMode(activity, callback, NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V, null)
             }
