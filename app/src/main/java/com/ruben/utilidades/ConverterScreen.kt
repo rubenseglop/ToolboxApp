@@ -77,6 +77,7 @@ private fun UnitConverter() {
     if (result.isNotBlank()) Text("$input ${from.symbol} = $result ${to.symbol}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnitDropdown(label: String, selected: UnitDef, units: List<UnitDef>, onSelect: (UnitDef) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -113,6 +114,7 @@ private fun BaseConverter() {
     Text("Ejemplos: decimal 10 = binario 1010 = hexadecimal A.", style = MaterialTheme.typography.bodySmall)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BaseDropdown(label: String, selected: Int, onSelect: (Int) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
