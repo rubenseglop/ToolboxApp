@@ -53,7 +53,16 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
     val tools = Tool.entries
     val current = tools.getOrNull(selected)
     Scaffold(topBar = {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                // La cabecera personalizada no aplica insets automáticamente.
+                // Reservamos el área de la barra de estado para evitar que
+                // el título y el control de actualizaciones choquen con el reloj.
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (current != null) IconButton(onClick = { selected = -1 }) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Volver al inicio")
             }
