@@ -36,10 +36,6 @@ fun WifiToolsScreen() {
         if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.NEARBY_WIFI_DEVICES)
         else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (permissions.all { result[it] == true || ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) scan()
-        else message = "Concede los permisos para consultar redes cercanas."
-    }
     fun refresh() {
         val info = wifi.connectionInfo
         currentSsid = info?.ssid?.removeSurrounding("\"")?.takeIf { it != "<unknown ssid>" } ?: "No disponible"
@@ -54,6 +50,10 @@ fun WifiToolsScreen() {
         val results = runCatching { wifi.scanResults }.getOrDefault(emptyList())
         networks = results.map { WifiNetwork(it.SSID.ifBlank { "(red oculta)" }, it.BSSID ?: "—", it.frequency, it.level) }.sortedByDescending { it.level }
         message = if (ok) "Escaneo solicitado. Android puede limitar su frecuencia; vuelve a intentarlo más tarde." else "Android no ha permitido un nuevo escaneo. Se muestran los últimos resultados disponibles."
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (permissions.all { result[it] == true || ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) scan()
+        else message = "Concede los permisos para consultar redes cercanas."
     }
     LaunchedEffect(Unit) { refresh() }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
