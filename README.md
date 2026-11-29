@@ -9,6 +9,12 @@ Aplicación Android sencilla que reúne herramientas prácticas y accesos direct
 - **Acceso rápido de linterna:** mosaico opcional para el panel de Ajustes rápidos de Android.
 - **Escáner QR y códigos de barras:** abre directamente el lector desde la aplicación o desde su widget.
 - **Lupa, brújula y nivel:** herramientas adicionales incluidas en la aplicación.
+- **Conversor:** unidades, medidas y bases numéricas (binario, octal, decimal y hexadecimal).
+- **Detector de metales:** lectura orientativa del magnetómetro.
+- **Sonómetro:** nivel de sonido estimado con el micrófono, con mínimo, máximo y promedio.
+- **NFC Tools:** lectura de etiquetas NFC y escritura de texto NDEF cuando la etiqueta lo permite.
+- **Bluetooth Tools:** detección de dispositivos Bluetooth Low Energy cercanos y nivel de señal.
+- **Wi-Fi Tools:** información de la conexión actual y búsqueda de redes cercanas según las restricciones de Android.
 
 ## Requisitos
 
@@ -16,7 +22,7 @@ Aplicación Android sencilla que reúne herramientas prácticas y accesos direct
 - Cámara con flash para utilizar la linterna.
 - Cámara para escanear códigos QR y de barras.
 
-La aplicación solicita el permiso de cámara cuando es necesario. El escáner utiliza Google ML Kit con el modelo incluido en la aplicación.
+La aplicación solicita cada permiso únicamente cuando se utiliza la función correspondiente. El escáner utiliza Google ML Kit con el modelo incluido en la aplicación. El sonómetro necesita micrófono; NFC requiere hardware NFC; Bluetooth y Wi-Fi están sujetos a permisos y restricciones del sistema Android. La lectura del sonómetro es orientativa y no está calibrada.
 
 ## Instalación
 
