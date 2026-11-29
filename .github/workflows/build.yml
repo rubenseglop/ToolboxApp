@@ -1,37 +1,80 @@
-name: Build APK
+name: Build and publish APK
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: toolboxapp-release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Java 17
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
-      # Instala Gradle 8.9 directamente (no hace falta gradlew en el repo)
-      # y cachea dependencias entre ejecuciones.
-      - name: Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Compilar APK de depuración
+      # Se reutiliza la firma estable de BookScan para que las APK sucesivas
+      # de Utilidades puedan instalarse como actualización unas sobre otras.
+      - name: Preparar firma estable
+        run: |
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/rubenseglop/BookScan/main/app/debug.keystore \
+            --output app/debug.keystore
+
+      - name: Leer versión de la aplicación
+        id: version
+        shell: bash
+        run: |
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          if [ -z "$VERSION_NAME" ]; then
+            echo "No se pudo leer versionName de app/build.gradle.kts"
+            exit 1
+          fi
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Subir APK
+      - name: Preparar archivo de publicación
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "Utilidades-v${{ steps.version.outputs.name }}.apk"
+
+      - name: Guardar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: utilidades-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Utilidades-${{ steps.version.outputs.name }}
+          path: Utilidades-v${{ steps.version.outputs.name }}.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Crear o actualizar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Utilidades v${{ steps.version.outputs.name }}
+          body: |
+            APK de Utilidades para Android.
+
+            Para actualizar desde la aplicación, abre el icono de actualizaciones en la barra superior.
+          files: Utilidades-v${{ steps.version.outputs.name }}.apk
+          make_latest: true
+          fail_on_unmatched_files: true
