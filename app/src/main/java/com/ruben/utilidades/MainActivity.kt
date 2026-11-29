@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,7 @@ private enum class Tool(val label: String, val icon: ImageVector) {
     Linterna("Linterna", Icons.Filled.FlashlightOn),
     Brujula("Brújula", Icons.Filled.Explore),
     Nivel("Nivel", Icons.Filled.Straighten),
+    Conversor("Conversor", Icons.Filled.SwapHoriz),
 }
 
 @Composable
@@ -107,6 +109,7 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
                 Tool.Linterna -> TorchScreen()
                 Tool.Brujula -> CompassScreen()
                 Tool.Nivel -> LevelScreen()
+                Tool.Conversor -> ConverterScreen()
             }
         }
     }
