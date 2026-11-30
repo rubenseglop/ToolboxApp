@@ -82,16 +82,24 @@ fun WifiToolsScreen() {
         rssi=info?.rssi?.takeIf { it in -100..0 } ?: -100
     }
     fun scan() {
-        refresh(); scanning=true; message="Buscando redes cercanas…"
+        refresh()
         val accepted=runCatching { wifi.startScan() }.getOrDefault(false)
+        if (!accepted) {
+            scanning=false
+            message="Android ha limitado temporalmente el escaneo. Se mantienen los últimos datos hasta el siguiente intento."
+            return
+        }
+        scanning=true
+        message="Buscando redes cercanas…"
         scope.launch {
-            delay(if(accepted)1800 else 300)
-            networks=runCatching { wifi.scanResults }.getOrDefault(emptyList()).map {
+            delay(2500)
+            val results=runCatching { wifi.scanResults }.getOrDefault(emptyList())
+            networks=results.map {
                 WifiNetwork(it.SSID.ifBlank { "Red oculta" },it.BSSID ?: "—",it.frequency,it.level)
             }.distinctBy { it.bssid }.sortedByDescending { it.level }
             scanning=false
             message=if(networks.isEmpty()) "Sin resultados. Android puede limitar el escaneo o exigir ubicación activada."
-                else "Análisis actualizado · ${networks.size} redes detectadas"
+                else "Actualizado ahora · ${networks.size} redes detectadas"
             refresh()
         }
     }
@@ -99,7 +107,17 @@ fun WifiToolsScreen() {
         if(permissions.all { result[it]==true || ContextCompat.checkSelfPermission(context,it)==PackageManager.PERMISSION_GRANTED }) scan()
         else message="Necesitamos permiso de ubicación para leer las redes WiFi cercanas."
     }
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) {
+        refresh()
+        val allowed=permissions.all { ContextCompat.checkSelfPermission(context,it)==PackageManager.PERMISSION_GRANTED }
+        if (allowed) scan()
+        // Android limita los escaneos WiFi: 30 s evita solicitar más de cuatro por cada dos minutos.
+        while (true) {
+            delay(30_000)
+            val hasPermission=permissions.all { ContextCompat.checkSelfPermission(context,it)==PackageManager.PERMISSION_GRANTED }
+            if (hasPermission && !scanning) scan()
+        }
+    }
     val signal=if(rssi<=-100)0 else ((rssi+100)*2.2f).toInt().coerceIn(0,100)
     val quality=when { signal>=80->"Excelente"; signal>=60->"Muy buena"; signal>=40->"Correcta"; signal>0->"Débil"; else->"Sin señal" }
     val accent=MaterialTheme.colorScheme.primary
@@ -116,23 +134,6 @@ fun WifiToolsScreen() {
         initialValue = 0f, targetValue = 1f,
         animationSpec = infiniteRepeatable(animation = tween(1400), repeatMode = RepeatMode.Restart),
         label = "radar-pulse"
-    )
-    // Animación independiente del espectro: barrido luminoso y respiración suave de las curvas.
-    val spectrumSweepProgress by radarTransition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(3200), repeatMode = RepeatMode.Restart),
-        label = "spectrum-sweep"
-    )
-    val spectrumPulse by radarTransition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(1800), repeatMode = RepeatMode.Reverse),
-        label = "spectrum-pulse"
-    )
-    // Fase continua para deformar las propias curvas del espectro.
-    val spectrumWavePhase by radarTransition.animateFloat(
-        initialValue = 0f, targetValue = (Math.PI * 2.0).toFloat(),
-        animationSpec = infiniteRepeatable(animation = tween(2400), repeatMode = RepeatMode.Restart),
-        label = "spectrum-wave"
     )
     val twoFour=networks.filter { it.frequency in 2400..2500 }
     val five=networks.count { it.frequency in 4900..5900 }
@@ -193,7 +194,7 @@ fun WifiToolsScreen() {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
                     WifiLegend(accent,"Fuerte"); WifiLegend(mediumSignal,"Media"); WifiLegend(muted,"Débil")
                 }
-                Text("Cada punto representa una red detectada; más cerca del centro significa mejor señal.",style=MaterialTheme.typography.labelSmall,color=muted)
+                Text("Las redes y sus niveles cambian con cada escaneo real; más cerca del centro significa mejor señal.",style=MaterialTheme.typography.labelSmall,color=muted)
             }
         }
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -206,7 +207,7 @@ fun WifiToolsScreen() {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Espectro 2,4 GHz",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                        Text("Solapamiento aproximado por canal",style=MaterialTheme.typography.labelSmall,color=muted)
+                        Text("Señal real detectada · refresco automático cada 30 s",style=MaterialTheme.typography.labelSmall,color=muted)
                     }
                     Text("${twoFour.size} redes",style=MaterialTheme.typography.labelMedium,color=accent)
                 }
@@ -228,19 +229,15 @@ fun WifiToolsScreen() {
                             val peak=(n.level+100f)/75f*plotH
                             val half=plotW*2.2f/12f
                             val path=Path()
-                            // La envolvente se deforma suavemente: la altura sigue anclada al RSSI real.
-                            val phase = spectrumWavePhase + (n.channel * 0.47f) + (n.bssid.hashCode() % 17) * 0.08f
-                            val breathing = 1f + 0.075f * sin(phase)
-                            val widthBreathing = 1f + 0.055f * sin(phase * 0.83f + 1.2f)
-                            val animatedHalf = half * widthBreathing
-                            val animatedPeak = peak * breathing
+                            // La altura y la anchura representan la intensidad medida de esta red.
+                            val animatedHalf = half
+                            val animatedPeak = peak
                             val steps = 32
                             for(step in 0..steps) {
                                 val u = -1f + 2f * step / steps
                                 val envelope = kotlin.math.sqrt((1f - u*u).coerceAtLeast(0f))
-                                val ripple = 1f + 0.035f * sin(phase + u * 4.2f)
                                 val x = center + u * animatedHalf
-                                val y = bottom - animatedPeak * envelope * ripple
+                                val y = bottom - animatedPeak * envelope
                                 if(step == 0) path.moveTo(x,y) else path.lineTo(x,y)
                             }
                             path.lineTo(center+animatedHalf,bottom)
@@ -250,18 +247,6 @@ fun WifiToolsScreen() {
                             drawPath(path,color.copy(alpha=.13f + .10f*spectrumPulse))
                             drawPath(path,color.copy(alpha=.78f + .22f*spectrumPulse),style=Stroke((1.45f + .35f*spectrumPulse).dp.toPx()))
                         }
-                        // Barrido luminoso continuo del espectro (decorativo, no representa un escaneo nuevo).
-                        val sweepX = left + spectrumSweepProgress * plotW
-                        drawLine(
-                            accent.copy(alpha=.16f),
-                            Offset(sweepX,top),Offset(sweepX,bottom),
-                            10.dp.toPx(),cap=StrokeCap.Round
-                        )
-                        drawLine(
-                            accent.copy(alpha=.88f),
-                            Offset(sweepX,top),Offset(sweepX,bottom),
-                            1.6.dp.toPx(),cap=StrokeCap.Round
-                        )
                         for(ch in 1..13) {
                             val x=left+(ch-1)/12f*plotW
                             drawCircle(muted,2.dp.toPx(),Offset(x,bottom+9.dp.toPx()))
@@ -311,7 +296,7 @@ fun WifiToolsScreen() {
                 Card(Modifier.fillMaxWidth()) { Text("Aquí aparecerán las redes cercanas, ordenadas por intensidad.",Modifier.padding(16.dp),color=muted) }
             }
         }
-        Text("El análisis es pasivo: no nos conectamos ni modificamos ninguna red. Android puede limitar los escaneos.",style=MaterialTheme.typography.labelSmall,color=muted)
+        Text("Escaneo automático mientras esta pantalla está abierta. Android puede limitar temporalmente las actualizaciones.",style=MaterialTheme.typography.labelSmall,color=muted)
     }
 }
 
