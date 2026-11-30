@@ -20,17 +20,7 @@ android {
     }
 namespace = "com.ruben.utilidades"
     compileSdk = 35
-
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
-
-    defaultConfig {
+defaultConfig {
         applicationId = "com.ruben.utilidades"
         minSdk = 26
         targetSdk = 35
