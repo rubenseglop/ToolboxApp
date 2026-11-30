@@ -43,7 +43,6 @@ namespace = "com.ruben.utilidades"
         }
         release {
             signingConfig = signingConfigs.getByName("masterRelease")
-            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
