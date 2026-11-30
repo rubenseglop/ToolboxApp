@@ -178,7 +178,7 @@ fun WifiToolsScreen() {
                             path.quadraticTo(center-half*0.45f,bottom-peak*0.78f,center,bottom-peak)
                             path.quadraticTo(center+half*0.45f,bottom-peak*0.78f,center+half,bottom)
                             path.close()
-                            val color=when { n.level>=-55->accent; n.level>=-70->MaterialTheme.colorScheme.tertiary; else->muted }
+                            val color=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
                             drawPath(path,color.copy(alpha=.20f))
                             drawPath(path,color,style=Stroke(1.5.dp.toPx()))
                         }
