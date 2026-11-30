@@ -98,6 +98,7 @@ fun WifiToolsScreen() {
     val accent=MaterialTheme.colorScheme.primary
     val track=MaterialTheme.colorScheme.surfaceVariant
     val muted=MaterialTheme.colorScheme.onSurfaceVariant
+    val mediumSignal=MaterialTheme.colorScheme.tertiary
     val twoFour=networks.filter { it.frequency in 2400..2500 }
     val five=networks.count { it.frequency in 4900..5900 }
     val six=networks.count { it.frequency>=5925 }
@@ -130,13 +131,13 @@ fun WifiToolsScreen() {
                         val distance=radius*(1f-n.quality/125f).coerceIn(0.18f,0.82f)
                         val x=cx+cos(angle).toFloat()*distance
                         val y=cy+sin(angle).toFloat()*distance
-                        val c=when { n.level>=-55->accent; n.level>=-70->MaterialTheme.colorScheme.tertiary; else->muted }
+                        val c=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
                         drawCircle(c,if(n.level>=-60)7.dp.toPx() else 5.dp.toPx(),Offset(x,y))
                         if(index<8) drawCircle(c.copy(alpha=.22f),12.dp.toPx(),Offset(x,y))
                     }
                 }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
-                    WifiLegend(accent,"Fuerte"); WifiLegend(MaterialTheme.colorScheme.tertiary,"Media"); WifiLegend(muted,"Débil")
+                    WifiLegend(accent,"Fuerte"); WifiLegend(mediumSignal,"Media"); WifiLegend(muted,"Débil")
                 }
                 Text("Cada punto representa una red detectada; más cerca del centro significa mejor señal.",style=MaterialTheme.typography.labelSmall,color=muted)
             }
