@@ -244,8 +244,8 @@ fun WifiToolsScreen() {
                             path.lineTo(center-animatedHalf,bottom)
                             path.close()
                             val color=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
-                            drawPath(path,color.copy(alpha=.13f + .10f*spectrumPulse))
-                            drawPath(path,color.copy(alpha=.78f + .22f*spectrumPulse),style=Stroke((1.45f + .35f*spectrumPulse).dp.toPx()))
+                            drawPath(path,color.copy(alpha=.13f))
+                            drawPath(path,color.copy(alpha=.92f),style=Stroke(1.6f.dp.toPx()))
                         }
                         for(ch in 1..13) {
                             val x=left+(ch-1)/12f*plotW
