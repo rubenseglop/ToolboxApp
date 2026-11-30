@@ -40,7 +40,6 @@ namespace = "com.ruben.utilidades"
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debug")
         }
         release {
             signingConfig = signingConfigs.getByName("masterRelease")
