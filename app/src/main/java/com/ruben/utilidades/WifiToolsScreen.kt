@@ -117,6 +117,17 @@ fun WifiToolsScreen() {
         animationSpec = infiniteRepeatable(animation = tween(1400), repeatMode = RepeatMode.Restart),
         label = "radar-pulse"
     )
+    // Animación independiente del espectro: barrido luminoso y respiración suave de las curvas.
+    val spectrumSweepProgress by radarTransition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(3200), repeatMode = RepeatMode.Restart),
+        label = "spectrum-sweep"
+    )
+    val spectrumPulse by radarTransition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(1800), repeatMode = RepeatMode.Reverse),
+        label = "spectrum-pulse"
+    )
     val twoFour=networks.filter { it.frequency in 2400..2500 }
     val five=networks.count { it.frequency in 4900..5900 }
     val six=networks.count { it.frequency>=5925 }
@@ -216,9 +227,22 @@ fun WifiToolsScreen() {
                             path.quadraticTo(center+half*0.45f,bottom-peak*0.78f,center+half,bottom)
                             path.close()
                             val color=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
-                            drawPath(path,color.copy(alpha=.20f))
-                            drawPath(path,color,style=Stroke(1.5.dp.toPx()))
+                            // La curva conserva la intensidad real; solo pulsa su brillo visual.
+                            drawPath(path,color.copy(alpha=.13f + .10f*spectrumPulse))
+                            drawPath(path,color.copy(alpha=.78f + .22f*spectrumPulse),style=Stroke((1.35f + .45f*spectrumPulse).dp.toPx()))
                         }
+                        // Barrido luminoso continuo del espectro (decorativo, no representa un escaneo nuevo).
+                        val sweepX = left + spectrumSweepProgress * plotW
+                        drawLine(
+                            accent.copy(alpha=.16f),
+                            Offset(sweepX,top),Offset(sweepX,bottom),
+                            10.dp.toPx(),cap=StrokeCap.Round
+                        )
+                        drawLine(
+                            accent.copy(alpha=.88f),
+                            Offset(sweepX,top),Offset(sweepX,bottom),
+                            1.6.dp.toPx(),cap=StrokeCap.Round
+                        )
                         for(ch in 1..13) {
                             val x=left+(ch-1)/12f*plotW
                             drawCircle(muted,2.dp.toPx(),Offset(x,bottom+9.dp.toPx()))
