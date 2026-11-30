@@ -1,6 +1,7 @@
 package com.ruben.utilidades
 
 import android.Manifest
+import android.graphics.Paint as NativePaint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
@@ -8,6 +9,11 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -26,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -99,6 +106,17 @@ fun WifiToolsScreen() {
     val track=MaterialTheme.colorScheme.surfaceVariant
     val muted=MaterialTheme.colorScheme.onSurfaceVariant
     val mediumSignal=MaterialTheme.colorScheme.tertiary
+    val radarTransition = rememberInfiniteTransition(label = "wifi-radar")
+    val sweepProgress by radarTransition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(animation = tween(2600), repeatMode = RepeatMode.Restart),
+        label = "radar-sweep"
+    )
+    val pulseProgress by radarTransition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(1400), repeatMode = RepeatMode.Restart),
+        label = "radar-pulse"
+    )
     val twoFour=networks.filter { it.frequency in 2400..2500 }
     val five=networks.count { it.frequency in 4900..5900 }
     val six=networks.count { it.frequency>=5925 }
@@ -125,15 +143,34 @@ fun WifiToolsScreen() {
                     for(i in 1..4) drawCircle(track,radius*i/4,Offset(cx,cy),style=Stroke(1.dp.toPx()))
                     drawLine(track,Offset(cx-radius,cy),Offset(cx+radius,cy),1.dp.toPx())
                     drawLine(track,Offset(cx,cy-radius),Offset(cx,cy+radius),1.dp.toPx())
-                    drawCircle(accent,5.dp.toPx(),Offset(cx,cy))
-                    networks.take(24).forEachIndexed { index,n ->
+
+                    // Barrido animado: movimiento visual del radar, no una medición de dirección.
+                    val sweepAngle = sweepProgress * Math.PI.toFloat() / 180f
+                    val sweepEnd = Offset(cx + cos(sweepAngle)*radius, cy + sin(sweepAngle)*radius)
+                    drawLine(accent.copy(alpha=.10f), Offset(cx,cy), sweepEnd, 18.dp.toPx(), cap=StrokeCap.Round)
+                    drawLine(accent.copy(alpha=.75f), Offset(cx,cy), sweepEnd, 1.8.dp.toPx(), cap=StrokeCap.Round)
+                    drawCircle(accent.copy(alpha=.18f + .18f*pulseProgress), (7f + 5f*pulseProgress).dp.toPx(), Offset(cx,cy))
+                    drawCircle(accent,4.dp.toPx(),Offset(cx,cy))
+
+                    val labelPaint = NativePaint(NativePaint.ANTI_ALIAS_FLAG).apply {
+                        color = android.graphics.Color.WHITE
+                        textSize = 10.dp.toPx()
+                        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                        setShadowLayer(3f, 0f, 1f, android.graphics.Color.BLACK)
+                    }
+                    networks.take(10).forEachIndexed { index,n ->
                         val angle=(index*137.5-90.0)*Math.PI/180.0
                         val distance=radius*(1f-n.quality/125f).coerceIn(0.18f,0.82f)
                         val x=cx+cos(angle).toFloat()*distance
                         val y=cy+sin(angle).toFloat()*distance
                         val c=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
+                        drawCircle(c.copy(alpha=.20f), (13f + 3f*pulseProgress).dp.toPx(),Offset(x,y))
                         drawCircle(c,if(n.level>=-60)7.dp.toPx() else 5.dp.toPx(),Offset(x,y))
-                        if(index<8) drawCircle(c.copy(alpha=.22f),12.dp.toPx(),Offset(x,y))
+                        val label = n.ssid.take(15)
+                        val canvas = drawContext.canvas.nativeCanvas
+                        val labelX = (x + 9.dp.toPx()).coerceAtMost(size.width - 92.dp.toPx())
+                        val labelY = (y - 7.dp.toPx()).coerceIn(12.dp.toPx(), size.height - 5.dp.toPx())
+                        canvas.drawText(label, labelX, labelY, labelPaint)
                     }
                 }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
