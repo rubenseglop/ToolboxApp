@@ -128,6 +128,12 @@ fun WifiToolsScreen() {
         animationSpec = infiniteRepeatable(animation = tween(1800), repeatMode = RepeatMode.Reverse),
         label = "spectrum-pulse"
     )
+    // Fase continua para deformar las propias curvas del espectro.
+    val spectrumWavePhase by radarTransition.animateFloat(
+        initialValue = 0f, targetValue = (Math.PI * 2.0).toFloat(),
+        animationSpec = infiniteRepeatable(animation = tween(2400), repeatMode = RepeatMode.Restart),
+        label = "spectrum-wave"
+    )
     val twoFour=networks.filter { it.frequency in 2400..2500 }
     val five=networks.count { it.frequency in 4900..5900 }
     val six=networks.count { it.frequency>=5925 }
@@ -222,14 +228,27 @@ fun WifiToolsScreen() {
                             val peak=(n.level+100f)/75f*plotH
                             val half=plotW*2.2f/12f
                             val path=Path()
-                            path.moveTo(center-half,bottom)
-                            path.quadraticTo(center-half*0.45f,bottom-peak*0.78f,center,bottom-peak)
-                            path.quadraticTo(center+half*0.45f,bottom-peak*0.78f,center+half,bottom)
+                            // La envolvente se deforma suavemente: la altura sigue anclada al RSSI real.
+                            val phase = spectrumWavePhase + (n.channel * 0.47f) + (n.bssid.hashCode() % 17) * 0.08f
+                            val breathing = 1f + 0.075f * sin(phase)
+                            val widthBreathing = 1f + 0.055f * sin(phase * 0.83f + 1.2f)
+                            val animatedHalf = half * widthBreathing
+                            val animatedPeak = peak * breathing
+                            val steps = 32
+                            for(step in 0..steps) {
+                                val u = -1f + 2f * step / steps
+                                val envelope = kotlin.math.sqrt((1f - u*u).coerceAtLeast(0f))
+                                val ripple = 1f + 0.035f * sin(phase + u * 4.2f)
+                                val x = center + u * animatedHalf
+                                val y = bottom - animatedPeak * envelope * ripple
+                                if(step == 0) path.moveTo(x,y) else path.lineTo(x,y)
+                            }
+                            path.lineTo(center+animatedHalf,bottom)
+                            path.lineTo(center-animatedHalf,bottom)
                             path.close()
                             val color=when { n.level>=-55->accent; n.level>=-70->mediumSignal; else->muted }
-                            // La curva conserva la intensidad real; solo pulsa su brillo visual.
                             drawPath(path,color.copy(alpha=.13f + .10f*spectrumPulse))
-                            drawPath(path,color.copy(alpha=.78f + .22f*spectrumPulse),style=Stroke((1.35f + .45f*spectrumPulse).dp.toPx()))
+                            drawPath(path,color.copy(alpha=.78f + .22f*spectrumPulse),style=Stroke((1.45f + .35f*spectrumPulse).dp.toPx()))
                         }
                         // Barrido luminoso continuo del espectro (decorativo, no representa un escaneo nuevo).
                         val sweepX = left + spectrumSweepProgress * plotW
