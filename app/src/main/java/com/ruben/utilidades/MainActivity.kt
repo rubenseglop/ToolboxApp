@@ -43,7 +43,8 @@ private enum class Tool(val label: String, val icon: ImageVector) {
     Sonometro("Sonómetro", Icons.Filled.GraphicEq),
     Nfc("NFC Tools", Icons.Filled.Nfc),
     Bluetooth("Bluetooth Tools", Icons.Filled.Bluetooth),
-    Wifi("Wi-Fi Tools", Icons.Filled.Wifi),
+    Wifi("Radar WiFi", Icons.Filled.Wifi),
+    Battery("Mi batería", Icons.Filled.BatteryFull),
 }
 
 @Composable
@@ -84,6 +85,7 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
                 Tool.Nfc -> NfcToolsScreen()
                 Tool.Bluetooth -> BluetoothToolsScreen()
                 Tool.Wifi -> WifiToolsScreen()
+                Tool.Battery -> BatteryScreen()
             }
         }
     }
