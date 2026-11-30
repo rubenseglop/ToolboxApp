@@ -5,7 +5,20 @@ plugins {
 }
 
 android {
-    namespace = "com.ruben.utilidades"
+    
+    signingConfigs {
+        create("masterRelease") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+namespace = "com.ruben.utilidades"
     compileSdk = 35
 
     signingConfigs {
@@ -30,6 +43,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            signingConfig = signingConfigs.getByName("masterRelease")
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
