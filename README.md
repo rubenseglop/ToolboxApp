@@ -1,72 +1,48 @@
-# Utilidades
+# Utilidades (ToolboxApp)
 
-Aplicación Android sencilla que reúne herramientas prácticas y accesos directos pensados para utilizarse con facilidad.
+Aplicación Android que reúne herramientas prácticas del teléfono en una sola interfaz, con accesos directos y widgets para las funciones más utilizadas.
 
-## Funciones
-
-- **Linterna:** activa y desactiva el flash del teléfono desde la aplicación o desde el widget de la pantalla de inicio.
-- **Widget de linterna:** botón grande de un solo toque; cambia de aspecto según esté encendida o apagada.
-- **Acceso rápido de linterna:** mosaico opcional para el panel de Ajustes rápidos de Android.
-- **Escáner QR y códigos de barras:** abre directamente el lector desde la aplicación o desde su widget.
-- **Lupa, brújula y nivel:** herramientas adicionales incluidas en la aplicación.
-- **Conversor:** unidades, medidas y bases numéricas (binario, octal, decimal y hexadecimal).
-- **Detector de metales:** lectura orientativa del magnetómetro.
-- **Sonómetro:** nivel de sonido estimado con el micrófono, con mínimo, máximo y promedio.
+## Herramientas
+- **Linterna:** control del flash desde la aplicación, widget y mosaico de Ajustes rápidos.
+- **Escáner QR y códigos de barras:** lector integrado y acceso directo desde widget.
+- **Lupa, brújula y nivel:** utilidades para el día a día.
+- **Conversor:** unidades, medidas y bases numéricas.
+- **Detector de metales:** lectura orientativa del sensor magnético.
+- **Sonómetro:** estimación del nivel de sonido mediante el micrófono, con mínimo, máximo y promedio.
 - **NFC Tools:** lectura de etiquetas NFC y escritura de texto NDEF cuando la etiqueta lo permite.
-- **Bluetooth Tools:** detección de dispositivos Bluetooth Low Energy cercanos y nivel de señal.
-- **Wi-Fi Tools:** información de la conexión actual y búsqueda de redes cercanas según las restricciones de Android.
+- **Bluetooth Tools:** detección de dispositivos Bluetooth Low Energy y lectura de intensidad de señal.
+- **Wi-Fi Tools:** información de la conexión y exploración de redes cercanas según las restricciones de Android.
+- **Herramientas para tickets:** captura y lectura asistida de tickets mediante OCR, con revisión de los datos reconocidos.
+- **Gestión de imágenes:** revisión y eliminación de imágenes seleccionadas de la galería.
 
-## Requisitos
+Las mediciones de sensores son orientativas y no sustituyen instrumentos calibrados. La disponibilidad de cada herramienta depende del hardware y de los permisos del teléfono.
 
+## Requisitos y permisos
 - Android 8.0 (API 26) o posterior.
-- Cámara con flash para utilizar la linterna.
-- Cámara para escanear códigos QR y de barras.
+- Cámara y flash para linterna y lectura de códigos.
+- Micrófono para el sonómetro.
+- NFC, Bluetooth y sensores solo para las herramientas correspondientes.
+- Los permisos se solicitan cuando se utiliza cada función.
 
-La aplicación solicita cada permiso únicamente cuando se utiliza la función correspondiente. El escáner utiliza Google ML Kit con el modelo incluido en la aplicación. El sonómetro necesita micrófono; NFC requiere hardware NFC; Bluetooth y Wi-Fi están sujetos a permisos y restricciones del sistema Android. La lectura del sonómetro es orientativa y no está calibrada.
+## Descargar e instalar
+Versión estable: **1.0.5**. [Descargar desde GitHub Releases](https://github.com/rubenseglop/ToolboxApp/releases). Android puede solicitar permiso para instalar aplicaciones descargadas desde el navegador.
 
-## Instalación
+## Widgets
+Para añadir un widget, mantén pulsada una zona vacía de la pantalla de inicio, abre **Widgets**, busca **Utilidades** y selecciona el widget disponible. El widget de linterna controla el flash y el del escáner abre el lector.
 
-1. Abre la sección [Releases](https://github.com/rubenseglop/ToolboxApp/releases).
-2. Descarga el APK adjunto a la versión más reciente.
-3. Instálalo en el teléfono. Android puede pedir autorización para instalar aplicaciones desde el navegador o gestor de archivos.
-4. Abre **Utilidades** una vez para completar la inicialización y conceder los permisos que solicite.
+## Actualizaciones
+La aplicación comprueba al abrirse si existe una versión posterior en GitHub Releases. Si hay una actualización, permite descargar el APK y abrir el instalador de Android. La instalación requiere confirmación del usuario.
 
-### Añadir los widgets
+GitHub Actions compila y publica las APK firmadas. Para cada versión nueva, incrementa versionCode y actualiza versionName en app/build.gradle.kts.
 
-- Mantén pulsada una zona vacía de la pantalla de inicio.
-- Entra en **Widgets**.
-- Busca **Utilidades**.
-- Añade **Linterna** o **Escáner QR** a la pantalla de inicio.
+## Firma de publicación
+ToolboxApp utiliza el certificado maestro común de las nueve aplicaciones Android. Los secretos de GitHub Actions son SIGNING_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD. La clave privada nunca debe subirse al repositorio ni compartirse públicamente.
 
-El widget de linterna alterna el flash con cada toque. El widget del escáner abre directamente el lector.
+## Compilar
+Con JDK 17, Android SDK y Gradle:
 
-### Añadir el acceso rápido de linterna
+~~~bash
+gradle :app:assembleDebug
+~~~
 
-Abre el panel de Ajustes rápidos, pulsa editar y arrastra el mosaico **Linterna** a la zona activa.
-
-## Compilar desde el código fuente
-
-El proyecto utiliza Kotlin, Jetpack Compose y Gradle.
-
-Desde la raíz del repositorio:
-
-```bash
-gradle assembleDebug
-```
-
-El APK de depuración se genera en:
-
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-También hay un workflow de GitHub Actions que compila el APK y publica el resultado como artefacto de la ejecución.
-
-## Compatibilidad
-
-- `minSdk 26` (Android 8.0).
-- `targetSdk 35`.
-
-## Repositorio
-
-[github.com/rubenseglop/ToolboxApp](https://github.com/rubenseglop/ToolboxApp)
+APK de depuración: app/build/outputs/apk/debug/app-debug.apk.
