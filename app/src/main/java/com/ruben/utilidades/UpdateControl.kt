@@ -33,6 +33,9 @@ fun ToolboxUpdateControl(context: Context) {
     var status by remember { mutableStateOf("Comprobando actualizaciones…") }
     var checking by remember { mutableStateOf(false) }
     var installing by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var downloadedBytes by remember { mutableLongStateOf(0L) }
+    var totalBytes by remember { mutableLongStateOf(-1L) }
     var showDialog by remember { mutableStateOf(false) }
 
     suspend fun checkForUpdates() {
@@ -80,8 +83,17 @@ fun ToolboxUpdateControl(context: Context) {
                             Text(available.notes.take(900), style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (checking || installing) {
+                    if (checking) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                    if (installing) {
+                        if (totalBytes > 0) {
+                            androidx.compose.material3.LinearProgressIndicator(progress = downloadProgress / 100f, modifier = Modifier.fillMaxWidth())
+                            Text("${downloadProgress.toInt()} % · ${"%.1f".format(downloadedBytes / 1048576f)} / ${"%.1f".format(totalBytes / 1048576f)} MB", style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            Text("Descargando APK…", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             },
@@ -94,7 +106,13 @@ fun ToolboxUpdateControl(context: Context) {
                             scope.launch {
                                 installing = true
                                 try {
-                                    installToolboxUpdate(context, available.apkUrl)
+                                    installToolboxUpdate(context, available.apkUrl) { downloaded, total ->
+                                        scope.launch {
+                                            downloadedBytes = downloaded
+                                            totalBytes = total
+                                            if (total > 0) downloadProgress = downloaded.toFloat() / total * 100f
+                                        }
+                                    }
                                     status = "APK descargada. Confirma la instalación en Android."
                                 } catch (error: Exception) {
                                     status = error.localizedMessage ?: "No se pudo iniciar la instalación."
