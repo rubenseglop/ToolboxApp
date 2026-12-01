@@ -64,7 +64,7 @@ private fun compareVersions(first: String, second: String): Int {
     return 0
 }
 
-suspend fun installToolboxUpdate(context: Context, apkUrl: String) {
+suspend fun installToolboxUpdate(context: Context, apkUrl: String, onProgress: (Long, Long) -> Unit = { _, _ -> }) {
     if (!context.packageManager.canRequestPackageInstalls()) {
         val settings = Intent(
             android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
