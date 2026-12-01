@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,9 +34,9 @@ fun ToolboxUpdateControl(context: Context) {
     var status by remember { mutableStateOf("Comprobando actualizaciones…") }
     var checking by remember { mutableStateOf(false) }
     var installing by remember { mutableStateOf(false) }
-    var downloadProgress by remember { mutableFloatStateOf(0f) }
-    var downloadedBytes by remember { mutableLongStateOf(0L) }
-    var totalBytes by remember { mutableLongStateOf(-1L) }
+    var downloadProgress by remember { mutableStateOf(0f) }
+    var downloadedBytes by remember { mutableStateOf(0L) }
+    var totalBytes by remember { mutableStateOf(-1L) }
     var showDialog by remember { mutableStateOf(false) }
 
     suspend fun checkForUpdates() {
