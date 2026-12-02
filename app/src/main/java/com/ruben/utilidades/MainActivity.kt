@@ -45,6 +45,7 @@ private enum class Tool(val label: String, val icon: ImageVector) {
     Bluetooth("Bluetooth Tools", Icons.Filled.Bluetooth),
     Wifi("Radar WiFi", Icons.Filled.Wifi),
     Battery("Mi batería", Icons.Filled.BatteryFull),
+    Salud("Salud del dispositivo", Icons.Filled.MonitorHeart),
 }
 
 @Composable
@@ -86,6 +87,7 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
                 Tool.Bluetooth -> BluetoothToolsScreen()
                 Tool.Wifi -> WifiToolsScreen()
                 Tool.Battery -> BatteryScreen()
+                Tool.Salud -> DeviceHealthScreen()
             }
         }
     }
