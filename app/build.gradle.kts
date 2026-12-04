@@ -27,7 +27,10 @@ android {
         versionName = "1.1.2"
     }
     buildTypes {
-        debug {}
+        debug {
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+        }
         release {
             signingConfig = signingConfigs.getByName("masterRelease")
             isMinifyEnabled = true
