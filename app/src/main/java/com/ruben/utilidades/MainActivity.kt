@@ -69,6 +69,7 @@ private fun AppRoot(openScannerInitially: Boolean = false) {
             }
             Text(current?.label ?: "Utilidades", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             ToolboxUpdateControl(context)
+            AppSharingButton("ToolboxApp")
         }
     }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
